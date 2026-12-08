@@ -30,12 +30,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 #else
         NSApp.setActivationPolicy(.accessory)
 #endif
-        // Dock caches the old green icon by bundle id. Set the tile directly
-        // from a pre-rounded black-and-white image so this launch is not green.
-        if let icon = NSImage(named: "DockIcon") {
-            icon.size = NSSize(width: 512, height: 512)
-            NSApp.applicationIconImage = icon
-        }
+        // Use the asset-catalog icon. A custom applicationIconImage skips the
+        // Dock's normal inset and draws larger than neighboring apps.
     }
 
     func application(_ application: NSApplication, open urls: [URL]) {

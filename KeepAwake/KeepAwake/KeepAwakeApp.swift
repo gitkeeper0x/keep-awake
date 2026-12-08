@@ -15,14 +15,15 @@ struct KeepAwakeApp: App {
         MenuBarExtra {
             MenuBarContent(keeper: keeper)
         } label: {
-            // Previous SF Symbol cup, slightly larger.
+            // Match typical menu-bar icon visual weight (Launchpad-sized).
             Image(systemName: keeper.isActive ? "cup.and.saucer.fill" : "cup.and.saucer")
                 .symbolRenderingMode(.monochrome)
-                .font(.system(size: 16, weight: .medium))
+                .font(.system(size: 18, weight: .semibold))
                 .imageScale(.large)
                 .opacity(keeper.isActive ? 1.0 : 0.55)
-                .frame(width: 22, height: 18)
+                .frame(minWidth: 24, minHeight: 22)
                 .accessibilityLabel(keeper.isActive ? "KeepAwake on" : "KeepAwake off")
+
         }
         .menuBarExtraStyle(.menu)
     }

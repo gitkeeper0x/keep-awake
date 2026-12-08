@@ -28,5 +28,17 @@
 	<string>Copyright © 2026. All rights reserved.</string>
 	<key>NSPrincipalClass</key>
 	<string>NSApplication</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>com.keepawake.app</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>keepawake</string>
+			</array>
+		</dict>
+	</array>
 </dict>
 </plist>
+

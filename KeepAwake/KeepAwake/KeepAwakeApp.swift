@@ -1,5 +1,10 @@
 import AppKit
+import KeepAwakeCore
 import SwiftUI
+
+extension Notification.Name {
+    static let keepAwakeOpenURLs = Notification.Name("KeepAwakeOpenURLs")
+}
 
 @main
 struct KeepAwakeApp: App {
@@ -15,6 +20,12 @@ struct KeepAwakeApp: App {
                 .accessibilityLabel(keeper.isActive ? "KeepAwake on" : "KeepAwake off")
         }
         .menuBarExtraStyle(.menu)
+        .onReceive(NotificationCenter.default.publisher(for: .keepAwakeOpenURLs)) { note in
+            guard let urls = note.object as? [URL] else { return }
+            for url in urls {
+                keeper.apply(url: url)
+            }
+        }
     }
 }
 
@@ -27,5 +38,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 #else
         NSApp.setActivationPolicy(.accessory)
 #endif
+    }
+
+    func application(_ application: NSApplication, open urls: [URL]) {
+        NotificationCenter.default.post(name: .keepAwakeOpenURLs, object: urls)
     }
 }

@@ -10,6 +10,7 @@ Menu bar utility that keeps a Mac’s **system** from idle-sleeping while the **
 - Force awake with lid closed on battery
 - Cross-platform support
 - Account sync / iCloud
+- Magic-packet / firmware Wake-on-LAN implementation inside KeepAwake (use macOS **Wake for network access**)
 
 ## Behavior
 
@@ -28,6 +29,26 @@ Menu bar utility that keeps a Mac’s **system** from idle-sleeping while the **
 | B11 | Menu toggle **Open at Login** registers/unregisters via `SMAppService` |
 | B12 | App ships a branded App Icon (Finder, Login Items, Dock if shown) |
 | B13 | Launch-at-login failure surfaces an error; previous login state is kept |
+| B14 | With Open at Login + session **off**, Mac uses normal idle sleep |
+| B15 | External request `keepawake://on` (optional `minutes`) activates a session |
+| B16 | External request `keepawake://off` deactivates |
+| B17 | CLI `scripts/keepawake-ctl` sends the same on/off requests via URL scheme |
+| B18 | Invalid external requests are ignored (no crash, state unchanged) |
+
+## On-demand wake model
+
+```
+Normal sleep (KeepAwake Off)
+        │
+        │  local bot / script / Grok agent over SSH
+        ▼
+keepawake://on?minutes=60   →  temporary NoIdleSleep
+        │
+        ▼
+expiry or keepawake://off   →  normal sleep again
+```
+
+Remote cloud bots can only reach a **sleeping** Mac if macOS **Wake for network access** (or equivalent) is on; KeepAwake then holds the Mac awake for the job.
 
 ## Architecture
 

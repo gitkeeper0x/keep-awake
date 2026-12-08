@@ -1,0 +1,52 @@
+#!/usr/bin/env bash
+# Ask the KeepAwake menu bar app to turn on/off (Mac sleeps normally until then).
+set -euo pipefail
+
+usage() {
+  cat <<'EOF'
+Usage:
+  ./scripts/keepawake-ctl on [minutes]
+  ./scripts/keepawake-ctl off
+
+Examples:
+  ./scripts/keepawake-ctl on        # until turned off
+  ./scripts/keepawake-ctl on 60     # one hour
+  ./scripts/keepawake-ctl off
+
+Requires KeepAwake.app to be running (Open at Login recommended).
+EOF
+}
+
+if [[ "${1:-}" == "-h" || "${1:-}" == "--help" || $# -lt 1 ]]; then
+  usage
+  exit 0
+fi
+
+if [[ "$(uname -s)" != "Darwin" ]]; then
+  echo "keepawake-ctl only works on macOS." >&2
+  exit 1
+fi
+
+cmd="$1"
+case "$cmd" in
+  on)
+    if [[ $# -eq 1 ]]; then
+      url="keepawake://on"
+    elif [[ $# -eq 2 && "$2" =~ ^[0-9]+$ && "$2" -gt 0 ]]; then
+      url="keepawake://on?minutes=$2"
+    else
+      usage >&2
+      exit 1
+    fi
+    ;;
+  off)
+    url="keepawake://off"
+    ;;
+  *)
+    usage >&2
+    exit 1
+    ;;
+esac
+
+open "$url"
+echo "Sent $url"

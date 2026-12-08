@@ -52,6 +52,20 @@ final class AwakeKeeper: ObservableObject {
         launchAtLogin.setEnabled(enabled)
     }
 
+    func apply(_ command: WakeCommand) {
+        switch command {
+        case .on(let duration):
+            activate(duration)
+        case .off:
+            deactivate()
+        }
+    }
+
+    func apply(url: URL) {
+        guard let command = WakeRequestParser.parse(url: url) else { return }
+        apply(command)
+    }
+
     private func resyncExpiryTimer() {
         expiryTimer?.invalidate()
         expiryTimer = nil

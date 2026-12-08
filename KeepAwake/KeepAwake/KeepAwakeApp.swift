@@ -43,6 +43,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         NSApp.applicationIconImage = icon
     }
 
+    func applicationDockMenu(_ sender: NSApplication) -> NSMenu? {
+        let menu = NSMenu()
+        let close = NSMenuItem(title: "Close", action: #selector(closeDockIcon(_:)), keyEquivalent: "")
+        close.target = self
+        menu.addItem(close)
+        return menu
+    }
+
+    @objc private func closeDockIcon(_ sender: Any?) {
+        // Hide the Dock tile. The menu bar app and any awake session keep running.
+        NSApp.setActivationPolicy(.accessory)
+    }
+
     func application(_ application: NSApplication, open urls: [URL]) {
         Task { @MainActor in
             for url in urls {

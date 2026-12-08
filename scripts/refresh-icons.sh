@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Clear stale Dock / icon caches after rebuilding KeepAwake.
+# Drop the cached green Dock icon for this bundle.
 set -euo pipefail
 killall KeepAwake 2>/dev/null || true
-killall Dock 2>/dev/null || true
-# Icon Services cache (safe; regenerates automatically)
 rm -rf "${HOME}/Library/Caches/com.apple.iconservices.store" 2>/dev/null || true
-echo "Caches cleared. In Xcode: Product → Clean Build Folder, then ⌘R."
+killall Dock 2>/dev/null || true
+echo "Icon cache cleared. In Xcode: Product → Clean Build Folder, then ⌘R."
+echo "The running app sets a black-and-white Dock tile itself."

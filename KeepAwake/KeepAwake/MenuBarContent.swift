@@ -36,15 +36,11 @@ struct MenuBarContent: View {
             }
         }
 
-        Divider()
+        if !keeper.isOpenAtLoginEnabled {
+            Divider()
 
-        Button {
-            keeper.setOpenAtLogin(!keeper.isOpenAtLoginEnabled)
-        } label: {
-            if keeper.isOpenAtLoginEnabled {
-                Label("Open at Login", systemImage: "checkmark")
-            } else {
-                Text("Open at Login")
+            Button("Open at Login") {
+                keeper.setOpenAtLogin(true)
             }
         }
 

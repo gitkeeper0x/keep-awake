@@ -39,6 +39,6 @@ open KeepAwake/KeepAwake.xcodeproj
 - Deactivate + reactivate release (B6)
 - Expiry via `expireIfNeeded` (B5)
 - Acquire failure → off + error (B10)
-- Open at Login enable/disable + failure keeps prior state (B11, B13)
+- Open at Login enable + failure keeps prior state (B11, B13). The menu hides the item once it is enabled.
 - Default wake policy is 30 minutes, and it does not replace an active session (B19)
 - External on/off parsing, including `command.json` (B15–B18, B20)

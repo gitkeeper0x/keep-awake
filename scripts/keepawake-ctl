@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
-# Ask the running KeepAwake app to turn on/off.
-# Uses a distributed notification (works without URL-scheme registration).
+# Ask the running KeepAwake app to turn on/off via distributed notification.
 set -euo pipefail
 
 usage() {
@@ -41,41 +40,38 @@ case "$cmd" in
       exit 1
     fi
     ;;
-  off)
-    ;;
+  off) ;;
   *)
     usage >&2
     exit 1
     ;;
 esac
 
-# Prefer distributed notification — works even when keepawake:// is not registered
-# (common when running only from Xcode).
+# Swift is more reliable than JXA/ObjC for distributed notifications.
+tmp="$(mktemp -t keepawake-ctl).swift"
+trap 'rm -f "$tmp"' EXIT
+
+cat > "$tmp" <<'SWIFT'
+import Foundation
+
+var info: [AnyHashable: Any] = ["action": CommandLine.arguments[1]]
+if CommandLine.arguments.count > 2 {
+    info["minutes"] = CommandLine.arguments[2]
+}
+
+DistributedNotificationCenter.default().postNotificationName(
+    Notification.Name("com.keepawake.command"),
+    object: nil,
+    userInfo: info,
+    deliverImmediately: true
+)
+Thread.sleep(forTimeInterval: 0.1)
+SWIFT
+
 if [[ -n "$minutes" ]]; then
-  osascript -l JavaScript <<JXA
-ObjC.import("Foundation");
-var info = $.NSMutableDictionary.dictionary;
-info.setObjectForKey("on", "action");
-info.setObjectForKey("${minutes}", "minutes");
-$.NSDistributedNotificationCenter.defaultCenter.postNotificationNameObjectUserInfoDeliverImmediately(
-  "com.keepawake.command",
-  null,
-  info,
-  true
-);
-JXA
+  swift "$tmp" "$cmd" "$minutes"
   echo "Sent on (${minutes} minutes) to KeepAwake"
 else
-  osascript -l JavaScript <<JXA
-ObjC.import("Foundation");
-var info = $.NSMutableDictionary.dictionary;
-info.setObjectForKey("${cmd}", "action");
-$.NSDistributedNotificationCenter.defaultCenter.postNotificationNameObjectUserInfoDeliverImmediately(
-  "com.keepawake.command",
-  null,
-  info,
-  true
-);
-JXA
+  swift "$tmp" "$cmd"
   echo "Sent ${cmd} to KeepAwake"
 fi

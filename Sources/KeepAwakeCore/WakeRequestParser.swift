@@ -47,6 +47,23 @@ public enum WakeRequestParser {
         }
     }
 
+    /// Distributed-notification payload: `action` = on|off, optional `minutes`.
+    public static func parse(action: String?, minutes: String?) -> WakeCommand? {
+        switch action?.lowercased() {
+        case "on":
+            if let minutes, let value = Int(minutes), value > 0 {
+                return .on(.minutes(value))
+            }
+            return .on(.indefinite)
+        case "off":
+            return .off
+        default:
+            return nil
+        }
+    }
+
+    public static let distributedNotificationName = "com.keepawake.command"
+
     public static func url(for command: WakeCommand) -> URL {
         switch command {
         case .off:

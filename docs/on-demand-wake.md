@@ -8,14 +8,16 @@
 
 ## Local bots / scripts
 
-KeepAwake must already be running (login item).
+KeepAwake must already be running (login item or Xcode Run).
 
 ```bash
 ./scripts/keepawake-ctl on 60   # awake for 60 minutes
 ./scripts/keepawake-ctl off     # back to normal sleep
 ```
 
-Same via URL:
+`keepawake-ctl` talks to the running app via a distributed notification (does **not** require `keepawake://` to be registered). That matters when you only Run from Xcode.
+
+Optional URL scheme (works after a proper `/Applications` install + at least one launch):
 
 ```bash
 open 'keepawake://on?minutes=60'

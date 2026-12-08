@@ -44,4 +44,11 @@ final class WakeRequestParserTests: XCTestCase {
         XCTAssertNil(WakeRequestParser.parse(arguments: ["on", "nope"]))
         XCTAssertNil(WakeRequestParser.parse(arguments: []))
     }
+
+    func testDistributedPayload() {
+        XCTAssertEqual(WakeRequestParser.parse(action: "on", minutes: nil), .on(.indefinite))
+        XCTAssertEqual(WakeRequestParser.parse(action: "on", minutes: "30"), .on(.minutes(30)))
+        XCTAssertEqual(WakeRequestParser.parse(action: "off", minutes: nil), .off)
+        XCTAssertNil(WakeRequestParser.parse(action: "nope", minutes: nil))
+    }
 }

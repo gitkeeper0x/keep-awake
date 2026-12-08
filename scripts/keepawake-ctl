@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Ask the KeepAwake menu bar app to turn on/off (Mac sleeps normally until then).
+# Ask the running KeepAwake app to turn on/off.
+# Uses a distributed notification (works without URL-scheme registration).
 set -euo pipefail
 
 usage() {
@@ -28,19 +29,19 @@ if [[ "$(uname -s)" != "Darwin" ]]; then
 fi
 
 cmd="$1"
+minutes=""
 case "$cmd" in
   on)
     if [[ $# -eq 1 ]]; then
-      url="keepawake://on"
+      :
     elif [[ $# -eq 2 && "$2" =~ ^[0-9]+$ && "$2" -gt 0 ]]; then
-      url="keepawake://on?minutes=$2"
+      minutes="$2"
     else
       usage >&2
       exit 1
     fi
     ;;
   off)
-    url="keepawake://off"
     ;;
   *)
     usage >&2
@@ -48,5 +49,33 @@ case "$cmd" in
     ;;
 esac
 
-open "$url"
-echo "Sent $url"
+# Prefer distributed notification — works even when keepawake:// is not registered
+# (common when running only from Xcode).
+if [[ -n "$minutes" ]]; then
+  osascript -l JavaScript <<JXA
+ObjC.import("Foundation");
+var info = $.NSMutableDictionary.dictionary;
+info.setObjectForKey("on", "action");
+info.setObjectForKey("${minutes}", "minutes");
+$.NSDistributedNotificationCenter.defaultCenter.postNotificationNameObjectUserInfoDeliverImmediately(
+  "com.keepawake.command",
+  null,
+  info,
+  true
+);
+JXA
+  echo "Sent on (${minutes} minutes) to KeepAwake"
+else
+  osascript -l JavaScript <<JXA
+ObjC.import("Foundation");
+var info = $.NSMutableDictionary.dictionary;
+info.setObjectForKey("${cmd}", "action");
+$.NSDistributedNotificationCenter.defaultCenter.postNotificationNameObjectUserInfoDeliverImmediately(
+  "com.keepawake.command",
+  null,
+  info,
+  true
+);
+JXA
+  echo "Sent ${cmd} to KeepAwake"
+fi

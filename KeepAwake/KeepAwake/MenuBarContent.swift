@@ -46,7 +46,7 @@ struct MenuBarContent: View {
 
         Divider()
 
-        if !keeper.isDockIconVisible {
+        if MenuChrome(sessionIsActive: keeper.isActive, dockIconVisible: keeper.isDockIconVisible).showsDockRestore {
             Button("Show Icon") {
                 keeper.showDockIcon()
             }

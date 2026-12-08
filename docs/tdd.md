@@ -42,3 +42,4 @@ open KeepAwake/KeepAwake.xcodeproj
 - Open at Login enable + failure keeps prior state (B11, B13). The menu hides the item once it is enabled.
 - Default wake policy is 30 minutes, and it does not replace an active session (B19)
 - External on/off parsing, including `command.json` (B15–B18, B20)
+- Menu chrome: steam only while the session is on; **Show Icon** only while the Dock icon is closed. Closing the Dock icon does not turn steam off (B8, B21)

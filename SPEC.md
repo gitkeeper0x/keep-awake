@@ -81,4 +81,5 @@ KeepAwake (App)  →  KeepAwakeCore (pure logic)  →  SleepAssertionControlling
 - `swift test` (package) passes on a machine with Swift 5.9+.
 - Manual: activate indefinite → Mac stays awake with display off; Turn Off → idle sleep returns.
 - Manual: launch or log in → session is **Until turned off**. **Turn Off** allows normal sleep. After a later wake, a 30-minute session starts only if KeepAwake was off.
-- App Icon and menu bar cup icon render in Finder / menu bar.
+- App Icon and menu bar cup icon render in Finder / menu bar. Steam is visible only while the session is on.
+- `./scripts/export-app.sh` on a Mac produces `dist/KeepAwake.dmg`.

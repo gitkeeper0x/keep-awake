@@ -16,8 +16,20 @@ Built with **TDD** on a pure Swift core (`KeepAwakeCore`). See [`SPEC.md`](SPEC.
 
 **On-demand (bots):** opening KeepAwake holds the Mac awake until you turn it off. If you turn it off and the Mac later wakes, it stays awake for 30 minutes. See [`docs/on-demand-wake.md`](docs/on-demand-wake.md).
 
-For a reliable Login Item, build **Release**, copy `KeepAwake.app` into `/Applications`, then enable **Open at Login** (uses `SMAppService`).
+For a reliable Login Item, install the Release app into `/Applications`, then enable **Open at Login** (uses `SMAppService`).
 
+## Install
+
+On a Mac with Xcode:
+
+```bash
+./scripts/export-app.sh
+open dist/KeepAwake.dmg
+```
+
+Drag **KeepAwake** onto **Applications**. The first launch is not notarized, so if macOS blocks it, right-click the app in Applications and choose **Open**.
+
+The installed app stays in the menu bar. **Show Icon** puts the cup back in the Dock. Right-click that Dock icon and choose **Close** to hide it again. Steam on the menu bar cup means the session is on.
 
 ## Tests (TDD)
 
@@ -25,7 +37,7 @@ For a reliable Login Item, build **Release**, copy `KeepAwake.app` into `/Applic
 swift test
 ```
 
-Core unit tests cover durations, launch and wake defaults, session state, expiry, assertion failures, and Open at Login. Workflow: [`docs/tdd.md`](docs/tdd.md).
+Core unit tests cover durations, launch and wake defaults, session state, expiry, assertion failures, Open at Login, and menu chrome (steam while on, **Show Icon** only while the Dock icon is closed). Workflow: [`docs/tdd.md`](docs/tdd.md).
 
 ## CLI fallback
 

@@ -21,6 +21,7 @@ open KeepAwake/KeepAwake.xcodeproj
 | `Tests/KeepAwakeCoreTests/` | Unit tests |
 | `KeepAwake/` | macOS menu bar app |
 | `scripts/keep-awake.sh` | `caffeinate -i` CLI fallback |
+| `scripts/export-app.sh` | Release `.app` packed as `dist/KeepAwake.dmg` |
 | `docs/` | Architecture + TDD + this guide |
 
 ## Pull requests

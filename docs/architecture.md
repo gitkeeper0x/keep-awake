@@ -3,7 +3,8 @@
 ```
 ┌─────────────────────┐
 │  KeepAwake.app      │  SwiftUI MenuBarExtra + icons
-│  AwakeKeeper        │  Observable wrapper + Timer
+│  AwakeKeeper        │  Observable wrapper + Timer + Dock visibility
+│  MenuBarGlyph       │  Cup; steam only while the session is on
 │  IOKitSleepAssertion│  macOS power assertion
 │  SMAppLaunchAtLogin │  Login Items (SMAppService)
 └──────────┬──────────┘
@@ -13,6 +14,7 @@
 │  AwakeSession       │  State machine
 │  AwakeDuration      │  Spec presets
 │  AppDefaults        │  Launch duration + wake policy
+│  MenuChrome         │  Steam and Show Icon visibility
 │  WakePolicy         │  30m after wake when the session is off
 │  LaunchAtLogin…     │  Login toggle controller + port
 │  SleepAssertion…    │  Port (protocol)
@@ -40,4 +42,5 @@
 | `AwakeSession` | activate / deactivate / expire / status text |
 | `SleepAssertionControlling` | Port for acquire/release |
 | `IOKitSleepAssertion` | Real `NoIdleSleep` assertion |
-| `AwakeKeeper` | Bridges session → SwiftUI + expiry timer |
+| `MenuChrome` | Steam follows the session; **Show Icon** follows a hidden Dock icon |
+| `AwakeKeeper` | Bridges session → SwiftUI, expiry timer, and Dock show/hide |

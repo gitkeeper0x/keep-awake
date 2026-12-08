@@ -12,6 +12,8 @@
 │  KeepAwakeCore      │  Pure Swift (SPM)
 │  AwakeSession       │  State machine
 │  AwakeDuration      │  Spec presets
+│  AppDefaults        │  Launch duration + wake policy
+│  WakePolicy         │  30m after wake when the session is off
 │  LaunchAtLogin…     │  Login toggle controller + port
 │  SleepAssertion…    │  Port (protocol)
 └─────────────────────┘
@@ -33,6 +35,8 @@
 | Type | Role |
 | --- | --- |
 | `AwakeDuration` | Spec presets + titles + intervals |
+| `AppDefaults` | **Until turned off** on launch; default wake policy |
+| `WakePolicy` | 30 minutes after wake only when the session is off |
 | `AwakeSession` | activate / deactivate / expire / status text |
 | `SleepAssertionControlling` | Port for acquire/release |
 | `IOKitSleepAssertion` | Real `NoIdleSleep` assertion |

@@ -12,20 +12,18 @@ final class AwakeKeeper: ObservableObject {
     private var commandMonitor: CommandFileMonitor?
     private var wakeObserver: NSObjectProtocol?
 
-    @Published private(set) var wakePolicy: WakePolicy {
-        didSet { Self.persist(wakePolicy) }
-    }
+    private let wakePolicy: WakePolicy
 
     init(
         session: AwakeSession? = nil,
         launchAtLogin: LaunchAtLoginController? = nil,
-        wakePolicy: WakePolicy? = nil
+        wakePolicy: WakePolicy = AppDefaults.wakePolicy
     ) {
         let resolvedSession = session ?? AwakeSession(assertion: IOKitSleepAssertion())
         let resolvedLogin = launchAtLogin ?? LaunchAtLoginController(store: SMAppLaunchAtLogin())
         self.session = resolvedSession
         self.launchAtLogin = resolvedLogin
-        self.wakePolicy = wakePolicy ?? Self.loadPolicy()
+        self.wakePolicy = wakePolicy
 
         let notify: () -> Void = { [weak self] in
             Task { @MainActor in
@@ -52,6 +50,8 @@ final class AwakeKeeper: ObservableObject {
                 self?.handleSystemWake()
             }
         }
+
+        activate(AppDefaults.durationOnLaunch)
     }
 
     deinit {
@@ -67,7 +67,6 @@ final class AwakeKeeper: ObservableObject {
     var presets: [AwakeDuration] { AwakeDuration.presets }
 
     var isOpenAtLoginEnabled: Bool { launchAtLogin.isEnabled }
-    var stayAwakeOnSystemWake: Bool { wakePolicy.stayAwakeOnSystemWake }
 
     var errorMessage: String? {
         session.errorMessage ?? launchAtLogin.errorMessage
@@ -85,12 +84,6 @@ final class AwakeKeeper: ObservableObject {
         launchAtLogin.setEnabled(enabled)
     }
 
-    func setStayAwakeOnSystemWake(_ enabled: Bool) {
-        var next = wakePolicy
-        next.stayAwakeOnSystemWake = enabled
-        wakePolicy = next
-    }
-
     func apply(_ command: WakeCommand) {
         switch command {
         case .on(let duration):
@@ -105,13 +98,12 @@ final class AwakeKeeper: ObservableObject {
         apply(command)
     }
 
-    /// After macOS wakes (including network wake): apply pending CLI command,
-    /// then optionally hold the Mac awake so bots can connect and work.
+    /// After macOS wakes: apply a pending CLI command. If nothing is holding
+    /// the Mac awake, start the default 30-minute session.
     func handleSystemWake() {
         commandMonitor?.pollNow()
-        if let command = wakePolicy.commandOnSystemWake() {
-            apply(command)
-        }
+        guard let command = wakePolicy.commandOnSystemWake(sessionIsActive: isActive) else { return }
+        apply(command)
     }
 
     private func resyncExpiryTimer() {
@@ -130,18 +122,5 @@ final class AwakeKeeper: ObservableObject {
                 self?.session.expireIfNeeded()
             }
         }
-    }
-
-    private static let policyKey = "wakePolicy.stayAwakeOnSystemWake"
-
-    private static func loadPolicy() -> WakePolicy {
-        WakePolicy(
-            stayAwakeOnSystemWake: UserDefaults.standard.bool(forKey: policyKey),
-            onWakeDuration: .minutes(30)
-        )
-    }
-
-    private static func persist(_ policy: WakePolicy) {
-        UserDefaults.standard.set(policy.stayAwakeOnSystemWake, forKey: policyKey)
     }
 }

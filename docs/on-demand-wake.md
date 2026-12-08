@@ -7,25 +7,25 @@ KeepAwake **cannot** wake a fully sleeping Mac by itself. While asleep, the app 
 | Step | Who does it |
 | --- | --- |
 | 1. Wake the Mac | macOS (**Wake for network access**) + network traffic (SSH, etc.) |
-| 2. Stay awake | KeepAwake assertion (`ctl` or **Stay Awake After Wake**) |
+| 2. Stay awake | KeepAwake assertion (launch, `ctl`, or 30 minutes after wake) |
 
 ## Recommended bot setup
 
 1. **Open at Login** — On  
-2. Keep Awake session — **Off** (normal sleep)  
-3. **Stay Awake After Wake (30m)** — On  
+2. Launch starts **Until turned off**. Use **Turn Off** when the Mac should sleep normally.  
+3. If the session is off and the Mac wakes, KeepAwake turns on for 30 minutes.  
 4. System Settings → **Wake for network access** → **Always**  
 5. **Remote Login (SSH)** — On  
 
 Flow:
 
 ```
-Mac sleeps normally
+App opens → Until turned off
+    → Turn Off → Mac can sleep normally
     → Grok/bot opens SSH (or other network access)
     → macOS wakes Mac
-    → KeepAwake sees wake → stays awake 30 minutes
-    → bot can work
-    → after 30m (or ctl off) → normal sleep again
+    → if KeepAwake was off, it stays awake 30 minutes
+    → after 30m (or Turn Off) → normal sleep again
 ```
 
 ## Local CLI (Mac already awake)
@@ -43,7 +43,7 @@ With the Mac asleep:
 
 ```bash
 ssh <you>@<mac-ip>
-# Mac should wake. If Stay Awake After Wake is on, pmset will show KeepAwake.
+# Mac should wake. If KeepAwake was off, pmset will show a new KeepAwake assertion.
 pmset -g assertions | grep -i keep
 ```
 

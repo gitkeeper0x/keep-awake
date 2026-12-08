@@ -34,8 +34,11 @@ open KeepAwake/KeepAwake.xcodeproj
 ## Current coverage
 
 - Duration presets, titles, intervals (B4)
-- Off / indefinite / timed activate (B1, B2, B5, B9)
+- Off / indefinite / timed activate (B2, B5, B9)
+- Launch default is **Until turned off** (`AppDefaults.durationOnLaunch`, B1)
 - Deactivate + reactivate release (B6)
 - Expiry via `expireIfNeeded` (B5)
 - Acquire failure → off + error (B10)
 - Open at Login enable/disable + failure keeps prior state (B11, B13)
+- Default wake policy is 30 minutes, and it does not replace an active session (B19)
+- External on/off parsing, including `command.json` (B15–B18, B20)

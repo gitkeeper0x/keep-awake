@@ -11,10 +11,10 @@ Built with **TDD** on a pure Swift core (`KeepAwakeCore`). See [`SPEC.md`](SPEC.
    Do **not** open only `Package.swift` — that builds the library; ⌘R will do nothing.
 2. Toolbar scheme: **KeepAwake** · destination: **My Mac**
 3. Run (⌘R) — in Debug you should see **KeepAwake in the Dock** and a cup in the menu bar
-4. **Keep Awake** → pick a duration *(or leave Off for normal sleep)*
-5. Optional: **Open at Login** so KeepAwake launches after restart
+4. The session starts on **Until turned off**. Choose **Turn Off** for normal sleep, or another duration from **Keep Awake**.
+5. Optional: **Open at Login** so KeepAwake launches after restart and turns itself on again
 
-**On-demand (bots):** leave the session Off, enable **Stay Awake After Wake (30m)** + macOS **Wake for network access**. Network/SSH wakes the Mac; KeepAwake then holds it. See [`docs/on-demand-wake.md`](docs/on-demand-wake.md).
+**On-demand (bots):** opening KeepAwake holds the Mac awake until you turn it off. If you turn it off and the Mac later wakes, it stays awake for 30 minutes. See [`docs/on-demand-wake.md`](docs/on-demand-wake.md).
 
 For a reliable Login Item, build **Release**, copy `KeepAwake.app` into `/Applications`, then enable **Open at Login** (uses `SMAppService`).
 
@@ -25,7 +25,7 @@ For a reliable Login Item, build **Release**, copy `KeepAwake.app` into `/Applic
 swift test
 ```
 
-18 Core unit tests cover durations, session state, expiry, assertion failures, and Open at Login. Workflow: [`docs/tdd.md`](docs/tdd.md).
+Core unit tests cover durations, launch and wake defaults, session state, expiry, assertion failures, and Open at Login. Workflow: [`docs/tdd.md`](docs/tdd.md).
 
 ## CLI fallback
 

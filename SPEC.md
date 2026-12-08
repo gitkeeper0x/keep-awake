@@ -16,7 +16,7 @@ Menu bar utility that keeps a Mac’s **system** from idle-sleeping while the **
 
 | ID | Requirement |
 | --- | --- |
-| B1 | Default state is **off**; Mac sleeps normally |
+| B1 | Opening the app turns on **Until turned off** |
 | B2 | Activating creates a `PreventUserIdleSystemSleep` assertion |
 | B3 | Display sleep and screen lock remain allowed while active |
 | B4 | Durations: indefinite, 15m, 30m, 1h, 2h, 4h |
@@ -34,20 +34,24 @@ Menu bar utility that keeps a Mac’s **system** from idle-sleeping while the **
 | B16 | External request `keepawake://off` deactivates |
 | B17 | CLI `scripts/keepawake-ctl` writes `command.json` for the running app |
 | B18 | Invalid external requests are ignored (no crash, state unchanged) |
-| B19 | Optional **Stay Awake After Wake (30m)** activates on `NSWorkspace.didWake` |
+| B19 | After system wake, if the session is off, KeepAwake turns on for 30 minutes |
 | B20 | On system wake, pending `command.json` is consumed immediately |
 
 ## On-demand wake model
 
 ```
-Normal sleep (KeepAwake Off, app still running / login item)
+App opens → Until turned off
+        │
+        │  user chooses Turn Off
+        ▼
+Normal sleep (session off, app still running)
         │
         │  network (SSH) — macOS Wake for network access
         ▼
-Mac wakes → KeepAwake (if Stay Awake After Wake) holds 30m
-        │  and/or bot runs keepawake-ctl on
+Mac wakes → if session was off, KeepAwake holds 30m
+        │
         ▼
-expiry / off → normal sleep again
+expiry / Turn Off → normal sleep again
 ```
 
 KeepAwake never magic-wakes a sleeping Mac; macOS network wake must happen first.
@@ -75,5 +79,5 @@ KeepAwake (App)  →  KeepAwakeCore (pure logic)  →  SleepAssertionControlling
 
 - `swift test` (package) passes on a machine with Swift 5.9+.
 - Manual: activate indefinite → Mac stays awake with display off; Turn Off → idle sleep returns.
-- Manual: enable **Open at Login**, log out/in → app relaunches (session still starts **off** until activated).
+- Manual: launch or log in → session is **Until turned off**. **Turn Off** allows normal sleep. After a later wake, a 30-minute session starts only if KeepAwake was off.
 - App Icon and menu bar cup icon render in Finder / menu bar.

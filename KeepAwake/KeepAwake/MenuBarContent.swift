@@ -48,6 +48,16 @@ struct MenuBarContent: View {
             }
         }
 
+        Button {
+            keeper.setStayAwakeOnSystemWake(!keeper.stayAwakeOnSystemWake)
+        } label: {
+            if keeper.stayAwakeOnSystemWake {
+                Label("Stay Awake After Wake (30m)", systemImage: "checkmark")
+            } else {
+                Text("Stay Awake After Wake (30m)")
+            }
+        }
+
         Divider()
 
         Button("Quit KeepAwake") {

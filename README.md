@@ -14,7 +14,7 @@ Built with **TDD** on a pure Swift core (`KeepAwakeCore`). See [`SPEC.md`](SPEC.
 4. **Keep Awake** → pick a duration *(or leave Off for normal sleep)*
 5. Optional: **Open at Login** so KeepAwake launches after restart
 
-**On-demand (bots):** leave the session Off so the Mac sleeps normally; a script/agent can wake it with `./scripts/keepawake-ctl on 60`. See [`docs/on-demand-wake.md`](docs/on-demand-wake.md).
+**On-demand (bots):** leave the session Off, enable **Stay Awake After Wake (30m)** + macOS **Wake for network access**. Network/SSH wakes the Mac; KeepAwake then holds it. See [`docs/on-demand-wake.md`](docs/on-demand-wake.md).
 
 For a reliable Login Item, build **Release**, copy `KeepAwake.app` into `/Applications`, then enable **Open at Login** (uses `SMAppService`).
 

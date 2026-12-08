@@ -32,23 +32,25 @@ Menu bar utility that keeps a Mac’s **system** from idle-sleeping while the **
 | B14 | With Open at Login + session **off**, Mac uses normal idle sleep |
 | B15 | External request `keepawake://on` (optional `minutes`) activates a session |
 | B16 | External request `keepawake://off` deactivates |
-| B17 | CLI `scripts/keepawake-ctl` sends the same on/off requests via URL scheme |
+| B17 | CLI `scripts/keepawake-ctl` writes `command.json` for the running app |
 | B18 | Invalid external requests are ignored (no crash, state unchanged) |
+| B19 | Optional **Stay Awake After Wake (30m)** activates on `NSWorkspace.didWake` |
+| B20 | On system wake, pending `command.json` is consumed immediately |
 
 ## On-demand wake model
 
 ```
-Normal sleep (KeepAwake Off)
+Normal sleep (KeepAwake Off, app still running / login item)
         │
-        │  local bot / script / Grok agent over SSH
+        │  network (SSH) — macOS Wake for network access
         ▼
-keepawake://on?minutes=60   →  temporary NoIdleSleep
-        │
+Mac wakes → KeepAwake (if Stay Awake After Wake) holds 30m
+        │  and/or bot runs keepawake-ctl on
         ▼
-expiry or keepawake://off   →  normal sleep again
+expiry / off → normal sleep again
 ```
 
-Remote cloud bots can only reach a **sleeping** Mac if macOS **Wake for network access** (or equivalent) is on; KeepAwake then holds the Mac awake for the job.
+KeepAwake never magic-wakes a sleeping Mac; macOS network wake must happen first.
 
 ## Architecture
 

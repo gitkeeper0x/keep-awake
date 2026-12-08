@@ -27,6 +27,11 @@ final class CommandFileMonitor {
         timer = nil
     }
 
+    /// Call after system wake so a pending command is applied immediately.
+    func pollNow() {
+        poll()
+    }
+
     private func poll() {
         guard let command = WakeCommandFile.consume() else { return }
         onCommand(command)

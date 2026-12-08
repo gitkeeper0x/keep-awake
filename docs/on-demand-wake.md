@@ -1,50 +1,56 @@
 # On-demand wake (normal sleep + bots)
 
-## Goal
+## Important: two steps
 
-- KeepAwake can sit in the menu bar with **Open at Login**
-- Session stays **Off** → Mac uses **normal idle sleep**
-- Another app / script / agent turns KeepAwake **On** only while it needs the Mac
+KeepAwake **cannot** wake a fully sleeping Mac by itself. While asleep, the app is frozen.
 
-## Local bots / scripts
+| Step | Who does it |
+| --- | --- |
+| 1. Wake the Mac | macOS (**Wake for network access**) + network traffic (SSH, etc.) |
+| 2. Stay awake | KeepAwake assertion (`ctl` or **Stay Awake After Wake**) |
 
-KeepAwake must already be running (login item or Xcode Run).
+## Recommended bot setup
 
-```bash
-./scripts/keepawake-ctl on 60   # awake for 60 minutes
-./scripts/keepawake-ctl off     # back to normal sleep
+1. **Open at Login** — On  
+2. Keep Awake session — **Off** (normal sleep)  
+3. **Stay Awake After Wake (30m)** — On  
+4. System Settings → **Wake for network access** → **Always**  
+5. **Remote Login (SSH)** — On  
+
+Flow:
+
+```
+Mac sleeps normally
+    → Grok/bot opens SSH (or other network access)
+    → macOS wakes Mac
+    → KeepAwake sees wake → stays awake 30 minutes
+    → bot can work
+    → after 30m (or ctl off) → normal sleep again
 ```
 
-`keepawake-ctl` writes `~/Library/Application Support/KeepAwake/command.json`; the app polls and applies it (works from Xcode runs; no URL scheme needed).
-
-Optional URL scheme (works after a proper `/Applications` install + at least one launch):
+## Local CLI (Mac already awake)
 
 ```bash
-open 'keepawake://on?minutes=60'
-open 'keepawake://off'
+./scripts/keepawake-ctl on 60
+./scripts/keepawake-ctl off
 ```
 
-Confirm:
+Writes `~/Library/Application Support/KeepAwake/command.json`.
+
+## Test network wake (from another device)
+
+With the Mac asleep:
 
 ```bash
+ssh <you>@<mac-ip>
+# Mac should wake. If Stay Awake After Wake is on, pmset will show KeepAwake.
 pmset -g assertions | grep -i keep
 ```
 
-## Cloud Grok / Cursor bots
+If SSH never connects while asleep: try **Ethernet** (Wi‑Fi wake is flaky), confirm same LAN/VPN, and that Remote Login is enabled.
 
-A sleeping Mac does **not** run KeepAwake’s URL handler until the machine wakes.
+## What does not work
 
-1. **System Settings → Battery / Energy → Wake for network access** (wording varies by macOS) — allow network activity to wake the Mac.
-2. Bot reaches the Mac (SSH, remote desktop, etc.).
-3. Bot runs `keepawake-ctl on …` (or `open 'keepawake://on?minutes=…'`).
-4. When finished: `keepawake-ctl off`.
-
-KeepAwake does **not** implement Magic Packet / WoL itself; that is an OS / router setting.
-
-## Recommended setup
-
-| Setting | Value |
-| --- | --- |
-| Open at Login | On |
-| Keep Awake session | Off until a bot asks |
-| Wake for network access | On (if remote bots should wake the Mac) |
+- Cloud bot with **no** network path to your Mac  
+- Expecting `keepawake-ctl` alone to wake a sleeping Mac from the cloud  
+- Lid closed on battery (often sleeps regardless)

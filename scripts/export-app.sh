@@ -10,8 +10,9 @@ STAGE="$DIST/dmg-root"
 APP_NAME="KeepAwake"
 PROJECT="$ROOT/KeepAwake/KeepAwake.xcodeproj"
 
-rm -rf "$DERIVED" "$STAGE"
-mkdir -p "$DIST" "$STAGE"
+PRODUCTS="$DIST/Products"
+rm -rf "$STAGE" "$PRODUCTS"
+mkdir -p "$DIST" "$STAGE" "$PRODUCTS"
 
 xcodebuild \
   -project "$PROJECT" \
@@ -19,14 +20,19 @@ xcodebuild \
   -configuration Release \
   -destination "generic/platform=macOS" \
   -derivedDataPath "$DERIVED" \
+  CONFIGURATION_BUILD_DIR="$PRODUCTS" \
   CODE_SIGNING_ALLOWED=NO \
   build
 
-APP="$DERIVED/Build/Products/Release/$APP_NAME.app"
+APP="$PRODUCTS/$APP_NAME.app"
 if [[ ! -d "$APP" ]]; then
-  echo "Build did not produce $APP" >&2
+  APP="$(find "$DERIVED/Build/Products" "$PRODUCTS" -type d -name "$APP_NAME.app" 2>/dev/null | head -1 || true)"
+fi
+if [[ -z "${APP}" || ! -d "$APP" ]]; then
+  echo "Build succeeded but KeepAwake.app was not found under $PRODUCTS or $DERIVED/Build/Products" >&2
   exit 1
 fi
+echo "Using $APP"
 
 # Ad-hoc signature so the app can launch. Hardened runtime is on in the project.
 codesign --force --deep --options runtime --sign - "$APP"

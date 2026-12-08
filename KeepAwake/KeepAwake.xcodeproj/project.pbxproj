@@ -14,6 +14,7 @@
 		A10000000000000000000005 /* IOKitSleepAssertion.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000007 /* IOKitSleepAssertion.swift */; };
 		A10000000000000000000006 /* KeepAwakeCore in Frameworks */ = {isa = PBXBuildFile; productRef = B20000000000000000000001 /* KeepAwakeCore */; };
 		A10000000000000000000007 /* SMAppLaunchAtLogin.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000008 /* SMAppLaunchAtLogin.swift */; };
+		A10000000000000000000008 /* CommandFileMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000009 /* CommandFileMonitor.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -25,6 +26,7 @@
 		A20000000000000000000006 /* KeepAwake.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = KeepAwake.entitlements; sourceTree = "<group>"; };
 		A20000000000000000000007 /* IOKitSleepAssertion.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IOKitSleepAssertion.swift; sourceTree = "<group>"; };
 		A20000000000000000000008 /* SMAppLaunchAtLogin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SMAppLaunchAtLogin.swift; sourceTree = "<group>"; };
+		A20000000000000000000009 /* CommandFileMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommandFileMonitor.swift; sourceTree = "<group>"; };
 		A30000000000000000000001 /* KeepAwake.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = KeepAwake.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -56,6 +58,7 @@
 				A20000000000000000000003 /* MenuBarContent.swift */,
 				A20000000000000000000007 /* IOKitSleepAssertion.swift */,
 				A20000000000000000000008 /* SMAppLaunchAtLogin.swift */,
+				A20000000000000000000009 /* CommandFileMonitor.swift */,
 				A20000000000000000000004 /* Assets.xcassets */,
 				A20000000000000000000005 /* Info.plist */,
 				A20000000000000000000006 /* KeepAwake.entitlements */,
@@ -151,6 +154,7 @@
 				A10000000000000000000003 /* MenuBarContent.swift in Sources */,
 				A10000000000000000000005 /* IOKitSleepAssertion.swift in Sources */,
 				A10000000000000000000007 /* SMAppLaunchAtLogin.swift in Sources */,
+				A10000000000000000000008 /* CommandFileMonitor.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

@@ -15,7 +15,7 @@ KeepAwake must already be running (login item or Xcode Run).
 ./scripts/keepawake-ctl off     # back to normal sleep
 ```
 
-`keepawake-ctl` talks to the running app via a distributed notification (does **not** require `keepawake://` to be registered). That matters when you only Run from Xcode.
+`keepawake-ctl` writes `~/Library/Application Support/KeepAwake/command.json`; the app polls and applies it (works from Xcode runs; no URL scheme needed).
 
 Optional URL scheme (works after a proper `/Applications` install + at least one launch):
 

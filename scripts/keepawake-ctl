@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Ask the running KeepAwake app to turn on/off via distributed notification.
+# Ask the running KeepAwake app to turn on/off by writing command.json.
 set -euo pipefail
 
 usage() {
@@ -8,12 +8,7 @@ Usage:
   ./scripts/keepawake-ctl on [minutes]
   ./scripts/keepawake-ctl off
 
-Examples:
-  ./scripts/keepawake-ctl on        # until turned off
-  ./scripts/keepawake-ctl on 60     # one hour
-  ./scripts/keepawake-ctl off
-
-Requires KeepAwake.app to be running (Open at Login recommended).
+Requires KeepAwake.app to be running (rebuild/run after pull).
 EOF
 }
 
@@ -27,51 +22,46 @@ if [[ "$(uname -s)" != "Darwin" ]]; then
   exit 1
 fi
 
+if ! pgrep -xq KeepAwake; then
+  echo "KeepAwake is not running. Open the app (Xcode ⌘R) first." >&2
+  exit 1
+fi
+
 cmd="$1"
 minutes=""
 case "$cmd" in
   on)
     if [[ $# -eq 1 ]]; then
-      :
+      payload='{"action":"on"}'
     elif [[ $# -eq 2 && "$2" =~ ^[0-9]+$ && "$2" -gt 0 ]]; then
       minutes="$2"
+      payload="{\"action\":\"on\",\"minutes\":${minutes}}"
     else
       usage >&2
       exit 1
     fi
     ;;
-  off) ;;
+  off)
+    payload='{"action":"off"}'
+    ;;
   *)
     usage >&2
     exit 1
     ;;
 esac
 
-# Swift is more reliable than JXA/ObjC for distributed notifications.
-tmp="$(mktemp -t keepawake-ctl).swift"
-trap 'rm -f "$tmp"' EXIT
+dir="${HOME}/Library/Application Support/KeepAwake"
+mkdir -p "$dir"
+# Write via temp + mv so the app never reads a partial file.
+tmp="${dir}/command.json.tmp"
+printf '%s\n' "$payload" > "$tmp"
+mv -f "$tmp" "${dir}/command.json"
 
-cat > "$tmp" <<'SWIFT'
-import Foundation
+# Give the app a moment to consume the file.
+sleep 0.6
 
-var info: [AnyHashable: Any] = ["action": CommandLine.arguments[1]]
-if CommandLine.arguments.count > 2 {
-    info["minutes"] = CommandLine.arguments[2]
-}
-
-DistributedNotificationCenter.default().postNotificationName(
-    Notification.Name("com.keepawake.command"),
-    object: nil,
-    userInfo: info,
-    deliverImmediately: true
-)
-Thread.sleep(forTimeInterval: 0.1)
-SWIFT
-
-if [[ -n "$minutes" ]]; then
-  swift "$tmp" "$cmd" "$minutes"
+if [[ "$cmd" == "on" && -n "$minutes" ]]; then
   echo "Sent on (${minutes} minutes) to KeepAwake"
 else
-  swift "$tmp" "$cmd"
   echo "Sent ${cmd} to KeepAwake"
 fi

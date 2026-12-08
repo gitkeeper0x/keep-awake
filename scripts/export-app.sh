@@ -10,31 +10,27 @@ STAGE="$DIST/dmg-root"
 APP_NAME="KeepAwake"
 PROJECT="$ROOT/KeepAwake/KeepAwake.xcodeproj"
 
-PRODUCTS="$DIST/Products"
-rm -rf "$STAGE" "$PRODUCTS"
-mkdir -p "$DIST" "$STAGE" "$PRODUCTS"
+rm -rf "$STAGE"
+mkdir -p "$DIST" "$STAGE"
 
-# -scheme KeepAwake can select the Swift package and build only KeepAwakeCore.
-# -target builds the macOS app. Run beside the xcodeproj so Package.swift
-# is not the implicit project.
+# Scheme name KeepAwake also matches the Swift package, which only builds
+# KeepAwakeCore. KeepAwakeApp exists only on the application project.
+echo "export-app: scheme KeepAwakeApp"
 (
   cd "$ROOT/KeepAwake"
   xcodebuild \
     -project "$PROJECT" \
-    -target "$APP_NAME" \
+    -scheme KeepAwakeApp \
     -configuration Release \
     -destination "platform=macOS" \
     -derivedDataPath "$DERIVED" \
-    CODE_SIGN_STYLE=Manual \
-    "CODE_SIGN_IDENTITY=-" \
-    CODE_SIGNING_REQUIRED=NO \
-    DEVELOPMENT_TEAM= \
+    CODE_SIGNING_ALLOWED=NO \
     build
 )
 
-APP="$(find "$DERIVED/Build/Products" "$PRODUCTS" -type d -name "$APP_NAME.app" 2>/dev/null | head -1 || true)"
+APP="$(find "$DERIVED" -type d -name "$APP_NAME.app" 2>/dev/null | head -1 || true)"
 if [[ -z "${APP}" || ! -d "$APP" ]]; then
-  echo "Build succeeded but KeepAwake.app was not found under $PRODUCTS or $DERIVED/Build/Products" >&2
+  echo "KeepAwake.app was not built. The log must mention scheme KeepAwakeApp, not Package.swift." >&2
   exit 1
 fi
 echo "Using $APP"

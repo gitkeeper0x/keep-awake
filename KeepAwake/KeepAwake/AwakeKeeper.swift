@@ -19,13 +19,13 @@ final class AwakeKeeper: ObservableObject {
     init(
         session: AwakeSession? = nil,
         launchAtLogin: LaunchAtLoginController? = nil,
-        wakePolicy: WakePolicy = Self.loadPolicy()
+        wakePolicy: WakePolicy? = nil
     ) {
         let resolvedSession = session ?? AwakeSession(assertion: IOKitSleepAssertion())
         let resolvedLogin = launchAtLogin ?? LaunchAtLoginController(store: SMAppLaunchAtLogin())
         self.session = resolvedSession
         self.launchAtLogin = resolvedLogin
-        self.wakePolicy = wakePolicy
+        self.wakePolicy = wakePolicy ?? Self.loadPolicy()
 
         let notify: () -> Void = { [weak self] in
             Task { @MainActor in

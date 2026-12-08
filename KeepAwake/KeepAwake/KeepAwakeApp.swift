@@ -34,7 +34,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // tile from this process so the running app is black and white.
         applyDockTile()
         DispatchQueue.main.async {
-            applyDockTile()
+            self.applyDockTile()
         }
     }
 

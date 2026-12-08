@@ -14,20 +14,25 @@ PRODUCTS="$DIST/Products"
 rm -rf "$STAGE" "$PRODUCTS"
 mkdir -p "$DIST" "$STAGE" "$PRODUCTS"
 
-xcodebuild \
-  -project "$PROJECT" \
-  -scheme "$APP_NAME" \
-  -configuration Release \
-  -destination "generic/platform=macOS" \
-  -derivedDataPath "$DERIVED" \
-  CONFIGURATION_BUILD_DIR="$PRODUCTS" \
-  CODE_SIGNING_ALLOWED=NO \
-  build
+# -scheme KeepAwake can select the Swift package and build only KeepAwakeCore.
+# -target builds the macOS app. Run beside the xcodeproj so Package.swift
+# is not the implicit project.
+(
+  cd "$ROOT/KeepAwake"
+  xcodebuild \
+    -project "$PROJECT" \
+    -target "$APP_NAME" \
+    -configuration Release \
+    -destination "platform=macOS" \
+    -derivedDataPath "$DERIVED" \
+    CODE_SIGN_STYLE=Manual \
+    "CODE_SIGN_IDENTITY=-" \
+    CODE_SIGNING_REQUIRED=NO \
+    DEVELOPMENT_TEAM= \
+    build
+)
 
-APP="$PRODUCTS/$APP_NAME.app"
-if [[ ! -d "$APP" ]]; then
-  APP="$(find "$DERIVED/Build/Products" "$PRODUCTS" -type d -name "$APP_NAME.app" 2>/dev/null | head -1 || true)"
-fi
+APP="$(find "$DERIVED/Build/Products" "$PRODUCTS" -type d -name "$APP_NAME.app" 2>/dev/null | head -1 || true)"
 if [[ -z "${APP}" || ! -d "$APP" ]]; then
   echo "Build succeeded but KeepAwake.app was not found under $PRODUCTS or $DERIVED/Build/Products" >&2
   exit 1

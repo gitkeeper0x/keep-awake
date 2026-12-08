@@ -2,7 +2,7 @@
 import PackageDescription
 
 let package = Package(
-    name: "KeepAwake",
+    name: "KeepAwakePackage",
     products: [
         .library(name: "KeepAwakeCore", targets: ["KeepAwakeCore"]),
     ],

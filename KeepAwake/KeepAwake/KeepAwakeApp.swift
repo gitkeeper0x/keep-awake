@@ -15,15 +15,8 @@ struct KeepAwakeApp: App {
         MenuBarExtra {
             MenuBarContent(keeper: keeper)
         } label: {
-            // Match typical menu-bar icon visual weight (Launchpad-sized).
-            Image(systemName: keeper.isActive ? "cup.and.saucer.fill" : "cup.and.saucer")
-                .symbolRenderingMode(.monochrome)
-                .font(.system(size: 18, weight: .semibold))
-                .imageScale(.large)
-                .opacity(keeper.isActive ? 1.0 : 0.55)
-                .frame(minWidth: 24, minHeight: 22)
+            Image(nsImage: MenuBarGlyph.image(isActive: keeper.isActive))
                 .accessibilityLabel(keeper.isActive ? "KeepAwake on" : "KeepAwake off")
-
         }
         .menuBarExtraStyle(.menu)
     }
@@ -37,6 +30,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 #else
         NSApp.setActivationPolicy(.accessory)
 #endif
+
+        // Apply Dock artwork from the asset catalog (busts stale Dock cache for this run).
+        if let dock = NSImage(named: "DockGlyph") {
+            NSApp.applicationIconImage = dock
+        }
     }
 
     func application(_ application: NSApplication, open urls: [URL]) {

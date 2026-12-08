@@ -8,7 +8,7 @@ Usage:
   ./scripts/keepawake-ctl on [minutes]
   ./scripts/keepawake-ctl off
 
-Requires KeepAwake.app to be running (rebuild/run after pull).
+Requires a KeepAwake build that watches command.json (git pull + Quit + ⌘R).
 EOF
 }
 
@@ -22,8 +22,9 @@ if [[ "$(uname -s)" != "Darwin" ]]; then
   exit 1
 fi
 
-if ! pgrep -xq KeepAwake; then
-  echo "KeepAwake is not running. Open the app (Xcode ⌘R) first." >&2
+pids="$(pgrep -x KeepAwake || true)"
+if [[ -z "$pids" ]]; then
+  echo "KeepAwake is not running. In Xcode: Stop, then ⌘R." >&2
   exit 1
 fi
 
@@ -52,16 +53,28 @@ esac
 
 dir="${HOME}/Library/Application Support/KeepAwake"
 mkdir -p "$dir"
-# Write via temp + mv so the app never reads a partial file.
-tmp="${dir}/command.json.tmp"
+file="${dir}/command.json"
+tmp="${file}.tmp"
 printf '%s\n' "$payload" > "$tmp"
-mv -f "$tmp" "${dir}/command.json"
+mv -f "$tmp" "$file"
 
-# Give the app a moment to consume the file.
-sleep 0.6
+# Wait for the app to consume (delete) the file.
+for _ in $(seq 1 20); do
+  if [[ ! -f "$file" ]]; then
+    if [[ "$cmd" == "on" && -n "$minutes" ]]; then
+      echo "Applied on (${minutes} minutes) — KeepAwake pid(s): ${pids}"
+    else
+      echo "Applied ${cmd} — KeepAwake pid(s): ${pids}"
+    fi
+    exit 0
+  fi
+  sleep 0.25
+done
 
-if [[ "$cmd" == "on" && -n "$minutes" ]]; then
-  echo "Sent on (${minutes} minutes) to KeepAwake"
-else
-  echo "Sent ${cmd} to KeepAwake"
-fi
+echo "KeepAwake did not pick up the command (still running old build?)." >&2
+echo "Do this:" >&2
+echo "  1) killall KeepAwake" >&2
+echo "  2) git pull" >&2
+echo "  3) Xcode ⌘R" >&2
+echo "  4) run this command again" >&2
+exit 1

@@ -15,24 +15,24 @@ struct KeepAwakeApp: App {
         MenuBarExtra {
             MenuBarContent(keeper: keeper)
         } label: {
-            Image(systemName: keeper.isActive ? "cup.and.saucer.fill" : "cup.and.saucer")
-                .symbolRenderingMode(.monochrome)
+            // Template asset flips automatically for light/dark menu bars.
+            Image("MenuBarIcon")
+                .renderingMode(.template)
+                .opacity(keeper.isActive ? 1.0 : 0.55)
                 .accessibilityLabel(keeper.isActive ? "KeepAwake on" : "KeepAwake off")
         }
         .menuBarExtraStyle(.menu)
-    }
-
-    init() {
-        // StateObject isn't ready in init; bridge is set from AwakeKeeper.
     }
 }
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
 #if DEBUG
+        // Show Dock icon while developing so App Icon is visible.
         NSApp.setActivationPolicy(.regular)
         NSApp.activate(ignoringOtherApps: true)
 #else
+        // Release stays menu-bar-first; Dock icon still applies if user opens the app bundle.
         NSApp.setActivationPolicy(.accessory)
 #endif
     }

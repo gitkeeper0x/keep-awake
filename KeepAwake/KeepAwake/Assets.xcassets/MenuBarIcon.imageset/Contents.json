@@ -1,17 +1,17 @@
 {
   "images" : [
     {
-      "filename" : "MenuBarIcon.png",
+      "filename" : "menu_1x.png",
       "idiom" : "universal",
       "scale" : "1x"
     },
     {
-      "filename" : "laura.c@example.net",
+      "filename" : "menu_2x.png",
       "idiom" : "universal",
       "scale" : "2x"
     },
     {
-      "filename" : "james.b@example.com",
+      "filename" : "menu_3x.png",
       "idiom" : "universal",
       "scale" : "3x"
     }

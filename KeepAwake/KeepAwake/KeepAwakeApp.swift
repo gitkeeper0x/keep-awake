@@ -30,11 +30,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 #else
         NSApp.setActivationPolicy(.accessory)
 #endif
-
-        // Apply Dock artwork from the asset catalog (busts stale Dock cache for this run).
-        if let dock = NSImage(named: "DockGlyph") {
-            NSApp.applicationIconImage = dock
-        }
+        // Do not assign applicationIconImage — that bypasses the Dock squircle mask
+        // and shows a raw square. BrandIcon is the Dock artwork.
     }
 
     func application(_ application: NSApplication, open urls: [URL]) {

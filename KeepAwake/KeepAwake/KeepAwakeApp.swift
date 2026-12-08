@@ -15,10 +15,13 @@ struct KeepAwakeApp: App {
         MenuBarExtra {
             MenuBarContent(keeper: keeper)
         } label: {
-            // Template asset flips automatically for light/dark menu bars.
-            Image("MenuBarIcon")
-                .renderingMode(.template)
+            // Previous SF Symbol cup — slightly larger than default menu bar glyph.
+            Image(systemName: keeper.isActive ? "cup.and.saucer.fill" : "cup.and.saucer")
+                .symbolRenderingMode(.monochrome)
+                .font(.system(size: 16, weight: .medium))
+                .imageScale(.large)
                 .opacity(keeper.isActive ? 1.0 : 0.55)
+                .frame(width: 22, height: 18)
                 .accessibilityLabel(keeper.isActive ? "KeepAwake on" : "KeepAwake off")
         }
         .menuBarExtraStyle(.menu)
@@ -28,11 +31,9 @@ struct KeepAwakeApp: App {
 final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
 #if DEBUG
-        // Show Dock icon while developing so App Icon is visible.
         NSApp.setActivationPolicy(.regular)
         NSApp.activate(ignoringOtherApps: true)
 #else
-        // Release stays menu-bar-first; Dock icon still applies if user opens the app bundle.
         NSApp.setActivationPolicy(.accessory)
 #endif
     }

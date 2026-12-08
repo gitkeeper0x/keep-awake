@@ -24,23 +24,13 @@ struct KeepAwakeApp: App {
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
+        Task { @MainActor in
 #if DEBUG
-        NSApp.setActivationPolicy(.regular)
-        NSApp.activate(ignoringOtherApps: true)
+            KeepAwakeBridge.keeper?.showDockIcon()
 #else
-        NSApp.setActivationPolicy(.accessory)
+            KeepAwakeBridge.keeper?.hideDockIcon()
 #endif
-        // Same cup artwork as the green icon. Only the background is black.
-        applyDockTile()
-        DispatchQueue.main.async {
-            self.applyDockTile()
         }
-    }
-
-    private func applyDockTile() {
-        guard let icon = NSImage(named: "DockIcon") else { return }
-        icon.isTemplate = false
-        NSApp.applicationIconImage = icon
     }
 
     func applicationDockMenu(_ sender: NSApplication) -> NSMenu? {
@@ -52,8 +42,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     @objc private func closeDockIcon(_ sender: Any?) {
-        // Hide the Dock tile. The menu bar app and any awake session keep running.
-        NSApp.setActivationPolicy(.accessory)
+        Task { @MainActor in
+            KeepAwakeBridge.keeper?.hideDockIcon()
+        }
     }
 
     func application(_ application: NSApplication, open urls: [URL]) {

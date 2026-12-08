@@ -46,6 +46,12 @@ struct MenuBarContent: View {
 
         Divider()
 
+        if !keeper.isDockIconVisible {
+            Button("Show Icon") {
+                keeper.showDockIcon()
+            }
+        }
+
         Button("Quit KeepAwake") {
             keeper.deactivate()
             NSApplication.shared.terminate(nil)

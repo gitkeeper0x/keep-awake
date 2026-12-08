@@ -23,12 +23,12 @@ Menu bar utility that keeps a Mac’s **system** from idle-sleeping while the **
 | B5 | Timed sessions auto-deactivate at expiry |
 | B6 | Manual **Turn Off** releases the assertion immediately |
 | B7 | Quit releases any active assertion |
-| B8 | Menu bar uses KeepAwake cup icon; filled = on, outline/dimmed = off |
+| B8 | Menu bar shows the Dock cup and steam only, with no tile behind it |
 | B9 | Status copy reflects off / indefinite / time remaining |
 | B10 | Assertion failure surfaces an error; state stays off |
 | B11 | Menu shows **Open at Login** only while it is not registered; choosing it registers via `SMAppService` |
 | B12 | App ships a branded App Icon (Finder, Login Items, Dock if shown) |
-| B21 | **Close** on the Dock icon hides that icon. The menu bar app keeps running, and an awake session stays on |
+| B21 | **Close** on the Dock icon hides that icon and the menu shows **Show Icon**. **Show Icon** brings the Dock icon back. The menu bar app keeps running, and an awake session stays on |
 | B13 | Launch-at-login failure surfaces an error; previous login state is kept |
 | B14 | With Open at Login + session **off**, Mac uses normal idle sleep |
 | B15 | External request `keepawake://on` (optional `minutes`) activates a session |

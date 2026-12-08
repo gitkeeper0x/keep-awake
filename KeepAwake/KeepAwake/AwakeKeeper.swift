@@ -52,6 +52,11 @@ final class AwakeKeeper: ObservableObject {
         }
 
         activate(AppDefaults.durationOnLaunch)
+#if DEBUG
+        isDockIconVisible = true
+#else
+        isDockIconVisible = false
+#endif
     }
 
     deinit {
@@ -68,6 +73,9 @@ final class AwakeKeeper: ObservableObject {
 
     var isOpenAtLoginEnabled: Bool { launchAtLogin.isEnabled }
 
+    /// False after the Dock icon is closed. The menu shows Show Icon in that case.
+    @Published private(set) var isDockIconVisible = false
+
     var errorMessage: String? {
         session.errorMessage ?? launchAtLogin.errorMessage
     }
@@ -82,6 +90,21 @@ final class AwakeKeeper: ObservableObject {
 
     func setOpenAtLogin(_ enabled: Bool) {
         launchAtLogin.setEnabled(enabled)
+    }
+
+    func showDockIcon() {
+        NSApp.setActivationPolicy(.regular)
+        if let icon = NSImage(named: "DockIcon") {
+            icon.isTemplate = false
+            NSApp.applicationIconImage = icon
+        }
+        NSApp.activate(ignoringOtherApps: true)
+        isDockIconVisible = true
+    }
+
+    func hideDockIcon() {
+        NSApp.setActivationPolicy(.accessory)
+        isDockIconVisible = false
     }
 
     func apply(_ command: WakeCommand) {

@@ -15,7 +15,7 @@ struct KeepAwakeApp: App {
         MenuBarExtra {
             MenuBarContent(keeper: keeper)
         } label: {
-            // Previous SF Symbol cup — slightly larger than default menu bar glyph.
+            // Previous SF Symbol cup, slightly larger.
             Image(systemName: keeper.isActive ? "cup.and.saucer.fill" : "cup.and.saucer")
                 .symbolRenderingMode(.monochrome)
                 .font(.system(size: 16, weight: .medium))

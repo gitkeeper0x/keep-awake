@@ -2,15 +2,17 @@
 
 ```
 ┌─────────────────────┐
-│  KeepAwake.app      │  SwiftUI MenuBarExtra
+│  KeepAwake.app      │  SwiftUI MenuBarExtra + icons
 │  AwakeKeeper        │  Observable wrapper + Timer
 │  IOKitSleepAssertion│  macOS power assertion
+│  SMAppLaunchAtLogin │  Login Items (SMAppService)
 └──────────┬──────────┘
            │ uses
 ┌──────────▼──────────┐
 │  KeepAwakeCore      │  Pure Swift (SPM)
 │  AwakeSession       │  State machine
 │  AwakeDuration      │  Spec presets
+│  LaunchAtLogin…     │  Login toggle controller + port
 │  SleepAssertion…    │  Port (protocol)
 └─────────────────────┘
            ▲

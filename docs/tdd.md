@@ -38,3 +38,4 @@ open KeepAwake/KeepAwake.xcodeproj
 - Deactivate + reactivate release (B6)
 - Expiry via `expireIfNeeded` (B5)
 - Acquire failure → off + error (B10)
+- Open at Login enable/disable + failure keeps prior state (B11, B13)

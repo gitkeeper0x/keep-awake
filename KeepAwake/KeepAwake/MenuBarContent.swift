@@ -38,6 +38,18 @@ struct MenuBarContent: View {
 
         Divider()
 
+        Button {
+            keeper.setOpenAtLogin(!keeper.isOpenAtLoginEnabled)
+        } label: {
+            if keeper.isOpenAtLoginEnabled {
+                Label("Open at Login", systemImage: "checkmark")
+            } else {
+                Text("Open at Login")
+            }
+        }
+
+        Divider()
+
         Button("Quit KeepAwake") {
             keeper.deactivate()
             NSApplication.shared.terminate(nil)

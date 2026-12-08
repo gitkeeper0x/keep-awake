@@ -8,8 +8,16 @@ struct KeepAwakeApp: App {
         MenuBarExtra {
             MenuBarContent(keeper: keeper)
         } label: {
-            Image(systemName: keeper.isActive ? "cup.and.saucer.fill" : "cup.and.saucer")
-                .accessibilityLabel(keeper.isActive ? "KeepAwake on" : "KeepAwake off")
+            if keeper.isActive {
+                Image("MenuBarIcon")
+                    .renderingMode(.template)
+                    .accessibilityLabel("KeepAwake on")
+            } else {
+                Image("MenuBarIcon")
+                    .renderingMode(.template)
+                    .opacity(0.55)
+                    .accessibilityLabel("KeepAwake off")
+            }
         }
         .menuBarExtraStyle(.menu)
     }

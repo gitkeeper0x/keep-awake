@@ -2,30 +2,43 @@ import Combine
 import Foundation
 import KeepAwakeCore
 
-/// App-facing observable wrapper around `AwakeSession` + IOKit.
+/// App-facing observable wrapper around session + login toggle.
 @MainActor
 final class AwakeKeeper: ObservableObject {
     private let session: AwakeSession
+    private let launchAtLogin: LaunchAtLoginController
     private var expiryTimer: Timer?
 
-    init(session: AwakeSession? = nil) {
-        let resolved = session ?? AwakeSession(assertion: IOKitSleepAssertion())
-        self.session = resolved
-        resolved.onChange = { [weak self] in
+    init(
+        session: AwakeSession? = nil,
+        launchAtLogin: LaunchAtLoginController? = nil
+    ) {
+        let resolvedSession = session ?? AwakeSession(assertion: IOKitSleepAssertion())
+        let resolvedLogin = launchAtLogin ?? LaunchAtLoginController(store: SMAppLaunchAtLogin())
+        self.session = resolvedSession
+        self.launchAtLogin = resolvedLogin
+
+        let notify: () -> Void = { [weak self] in
             Task { @MainActor in
                 self?.objectWillChange.send()
                 self?.resyncExpiryTimer()
             }
         }
+        resolvedSession.onChange = notify
+        resolvedLogin.onChange = notify
     }
 
     var isActive: Bool { session.isActive }
     var activeDuration: AwakeDuration? { session.activeDuration }
     var endsAt: Date? { session.endsAt }
-    var errorMessage: String? { session.errorMessage }
     var statusText: String { session.statusText }
-
     var presets: [AwakeDuration] { AwakeDuration.presets }
+
+    var isOpenAtLoginEnabled: Bool { launchAtLogin.isEnabled }
+
+    var errorMessage: String? {
+        session.errorMessage ?? launchAtLogin.errorMessage
+    }
 
     func activate(_ duration: AwakeDuration) {
         session.activate(duration)
@@ -33,6 +46,10 @@ final class AwakeKeeper: ObservableObject {
 
     func deactivate() {
         session.deactivate()
+    }
+
+    func setOpenAtLogin(_ enabled: Bool) {
+        launchAtLogin.setEnabled(enabled)
     }
 
     private func resyncExpiryTimer() {

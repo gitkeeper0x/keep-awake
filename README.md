@@ -9,6 +9,9 @@ Built with **TDD** on a pure Swift core (`KeepAwakeCore`). See [`SPEC.md`](SPEC.
 1. Open `KeepAwake/KeepAwake.xcodeproj` in Xcode 15+
 2. Run (⌘R) — cup icon appears in the menu bar
 3. **Keep Awake** → pick a duration
+4. Optional: **Open at Login** so KeepAwake launches after restart
+
+For a reliable Login Item, build Release and copy `KeepAwake.app` into `/Applications`, then enable **Open at Login** from the menu (uses `SMAppService`).
 
 ## Tests (TDD)
 
@@ -16,7 +19,7 @@ Built with **TDD** on a pure Swift core (`KeepAwakeCore`). See [`SPEC.md`](SPEC.
 swift test
 ```
 
-14 Core unit tests cover durations, session state, expiry, and assertion failures. Workflow: [`docs/tdd.md`](docs/tdd.md).
+18 Core unit tests cover durations, session state, expiry, assertion failures, and Open at Login. Workflow: [`docs/tdd.md`](docs/tdd.md).
 
 ## CLI fallback
 

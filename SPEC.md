@@ -22,20 +22,24 @@ Menu bar utility that keeps a Mac’s **system** from idle-sleeping while the **
 | B5 | Timed sessions auto-deactivate at expiry |
 | B6 | Manual **Turn Off** releases the assertion immediately |
 | B7 | Quit releases any active assertion |
-| B8 | Menu bar icon: filled cup = on, outline = off |
+| B8 | Menu bar uses KeepAwake cup icon; filled = on, outline/dimmed = off |
 | B9 | Status copy reflects off / indefinite / time remaining |
 | B10 | Assertion failure surfaces an error; state stays off |
+| B11 | Menu toggle **Open at Login** registers/unregisters via `SMAppService` |
+| B12 | App ships a branded App Icon (Finder, Login Items, Dock if shown) |
+| B13 | Launch-at-login failure surfaces an error; previous login state is kept |
 
 ## Architecture
 
 ```
 KeepAwake (App)  →  KeepAwakeCore (pure logic)  →  SleepAssertionControlling
-                         ↑ tests                        ↑ IOKit adapter (macOS)
+                         ↑ tests                 →  LaunchAtLoginControlling
+                                                 ↑ IOKit / SMAppService (macOS)
 ```
 
-- **Core** owns duration model, session state, status text, expiry rules.
-- **App** owns SwiftUI `MenuBarExtra` and IOKit.
-- **Tests** target Core only; no UI or IOKit in unit tests.
+- **Core** owns duration model, session state, status text, expiry rules, login-toggle controller.
+- **App** owns SwiftUI `MenuBarExtra`, icons, IOKit, and `SMAppService`.
+- **Tests** target Core only; no UI, IOKit, or ServiceManagement in unit tests.
 
 ## TDD rule
 
@@ -48,3 +52,5 @@ KeepAwake (App)  →  KeepAwakeCore (pure logic)  →  SleepAssertionControlling
 
 - `swift test` (package) passes on a machine with Swift 5.9+.
 - Manual: activate indefinite → Mac stays awake with display off; Turn Off → idle sleep returns.
+- Manual: enable **Open at Login**, log out/in → app relaunches (session still starts **off** until activated).
+- App Icon and menu bar cup icon render in Finder / menu bar.

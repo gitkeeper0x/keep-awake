@@ -10,7 +10,6 @@ struct KeepAwakeApp: App {
         MenuBarExtra {
             MenuBarContent(keeper: keeper)
         } label: {
-            // SF Symbol is reliable in the menu bar; custom asset can render blank.
             Image(systemName: keeper.isActive ? "cup.and.saucer.fill" : "cup.and.saucer")
                 .symbolRenderingMode(.monochrome)
                 .accessibilityLabel(keeper.isActive ? "KeepAwake on" : "KeepAwake off")
@@ -21,7 +20,12 @@ struct KeepAwakeApp: App {
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
-        // Ensure we stay a menu-bar agent even if the system briefly treats us as regular.
+#if DEBUG
+        // Show in the Dock while running from Xcode so launch is obvious.
+        NSApp.setActivationPolicy(.regular)
+        NSApp.activate(ignoringOtherApps: true)
+#else
         NSApp.setActivationPolicy(.accessory)
+#endif
     }
 }

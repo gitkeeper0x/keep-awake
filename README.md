@@ -6,12 +6,16 @@ Built with **TDD** on a pure Swift core (`KeepAwakeCore`). See [`SPEC.md`](SPEC.
 
 ## Quick start (Mac app)
 
-1. Open `KeepAwake/KeepAwake.xcodeproj` in Xcode 15+
-2. Run (⌘R) — cup icon appears in the menu bar
-3. **Keep Awake** → pick a duration
-4. Optional: **Open at Login** so KeepAwake launches after restart
+1. In Xcode use **File → Open** and select **`KeepAwake/KeepAwake.xcodeproj`**  
+   (or `KeepAwake.xcworkspace` at the repo root).  
+   Do **not** open only `Package.swift` — that builds the library; ⌘R will do nothing.
+2. Toolbar scheme: **KeepAwake** · destination: **My Mac**
+3. Run (⌘R) — in Debug you should see **KeepAwake in the Dock** and a cup in the menu bar
+4. **Keep Awake** → pick a duration
+5. Optional: **Open at Login** so KeepAwake launches after restart
 
-For a reliable Login Item, build Release and copy `KeepAwake.app` into `/Applications`, then enable **Open at Login** from the menu (uses `SMAppService`).
+For a reliable Login Item, build **Release**, copy `KeepAwake.app` into `/Applications`, then enable **Open at Login** (uses `SMAppService`).
+
 
 ## Tests (TDD)
 

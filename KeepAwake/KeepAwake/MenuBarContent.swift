@@ -1,4 +1,5 @@
 import AppKit
+import KeepAwakeCore
 import SwiftUI
 
 struct MenuBarContent: View {
@@ -22,7 +23,7 @@ struct MenuBarContent: View {
         }
 
         Menu("Keep Awake") {
-            ForEach(AwakeKeeper.presets) { duration in
+            ForEach(keeper.presets) { duration in
                 Button {
                     keeper.activate(duration)
                 } label: {

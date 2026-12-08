@@ -1,129 +1,55 @@
+import Combine
 import Foundation
-import IOKit.pwr_mgt
+import KeepAwakeCore
 
-/// Holds an IOKit power assertion that prevents idle system sleep
-/// while still allowing the display to sleep and the Mac to lock.
+/// App-facing observable wrapper around `AwakeSession` + IOKit.
 @MainActor
 final class AwakeKeeper: ObservableObject {
-    enum Duration: Equatable, Identifiable {
-        case indefinite
-        case minutes(Int)
+    private let session: AwakeSession
+    private var expiryTimer: Timer?
 
-        var id: String {
-            switch self {
-            case .indefinite: return "indefinite"
-            case .minutes(let value): return "minutes-\(value)"
-            }
-        }
-
-        var title: String {
-            switch self {
-            case .indefinite:
-                return "Until turned off"
-            case .minutes(let value) where value < 60:
-                return "\(value) minutes"
-            case .minutes(let value):
-                let hours = value / 60
-                return hours == 1 ? "1 hour" : "\(hours) hours"
-            }
-        }
-
-        var timeInterval: TimeInterval? {
-            switch self {
-            case .indefinite: return nil
-            case .minutes(let value): return TimeInterval(value * 60)
+    init(session: AwakeSession? = nil) {
+        let resolved = session ?? AwakeSession(assertion: IOKitSleepAssertion())
+        self.session = resolved
+        resolved.onChange = { [weak self] in
+            Task { @MainActor in
+                self?.objectWillChange.send()
+                self?.resyncExpiryTimer()
             }
         }
     }
 
-    static let presets: [Duration] = [
-        .indefinite,
-        .minutes(15),
-        .minutes(30),
-        .minutes(60),
-        .minutes(120),
-        .minutes(240),
-    ]
+    var isActive: Bool { session.isActive }
+    var activeDuration: AwakeDuration? { session.activeDuration }
+    var endsAt: Date? { session.endsAt }
+    var errorMessage: String? { session.errorMessage }
+    var statusText: String { session.statusText }
 
-    @Published private(set) var isActive = false
-    @Published private(set) var activeDuration: Duration?
-    @Published private(set) var endsAt: Date?
-    @Published var errorMessage: String?
+    var presets: [AwakeDuration] { AwakeDuration.presets }
 
-    private var assertionID: IOPMAssertionID = 0
-    private var expiryTask: Task<Void, Never>?
+    func activate(_ duration: AwakeDuration) {
+        session.activate(duration)
+    }
 
-    func activate(_ duration: Duration) {
-        deactivate(clearError: false)
+    func deactivate() {
+        session.deactivate()
+    }
 
-        var newID: IOPMAssertionID = 0
-        let reason = "KeepAwake: prevent idle sleep while display may sleep" as CFString
+    private func resyncExpiryTimer() {
+        expiryTimer?.invalidate()
+        expiryTimer = nil
 
-        // PreventUserIdleSystemSleep keeps the Mac awake for work,
-        // downloads, and remote access, but does not block display sleep
-        // or screen lock.
-        let status = IOPMAssertionCreateWithName(
-            kIOPMAssertionTypeNoIdleSleep as CFString,
-            IOPMAssertionLevel(kIOPMAssertionLevelOn),
-            reason,
-            &newID
-        )
-
-        guard status == kIOReturnSuccess else {
-            errorMessage = "Could not create sleep assertion (IOKit error \(status))."
-            isActive = false
-            activeDuration = nil
-            endsAt = nil
+        guard let endsAt = session.endsAt, session.isActive else { return }
+        let interval = endsAt.timeIntervalSinceNow
+        guard interval > 0 else {
+            session.expireIfNeeded()
             return
         }
 
-        assertionID = newID
-        isActive = true
-        activeDuration = duration
-        errorMessage = nil
-
-        if let interval = duration.timeInterval {
-            let deadline = Date().addingTimeInterval(interval)
-            endsAt = deadline
-            expiryTask = Task { [weak self] in
-                let nanoseconds = UInt64(interval * 1_000_000_000)
-                try? await Task.sleep(nanoseconds: nanoseconds)
-                guard !Task.isCancelled else { return }
-                await self?.deactivate()
+        expiryTimer = Timer.scheduledTimer(withTimeInterval: interval, repeats: false) { [weak self] _ in
+            Task { @MainActor in
+                self?.session.expireIfNeeded()
             }
-        } else {
-            endsAt = nil
         }
     }
-
-    func deactivate(clearError: Bool = true) {
-        expiryTask?.cancel()
-        expiryTask = nil
-
-        if isActive {
-            IOPMAssertionRelease(assertionID)
-            assertionID = 0
-        }
-
-        isActive = false
-        activeDuration = nil
-        endsAt = nil
-        if clearError {
-            errorMessage = nil
-        }
-    }
-
-    var statusText: String {
-        guard isActive else { return "Off — Mac can sleep normally" }
-
-        if let endsAt {
-            let formatter = RelativeDateTimeFormatter()
-            formatter.unitsStyle = .full
-            let remaining = formatter.localizedString(for: endsAt, relativeTo: Date())
-            return "On — sleeps \(remaining)"
-        }
-
-        return "On — until you turn it off"
-    }
-
 }

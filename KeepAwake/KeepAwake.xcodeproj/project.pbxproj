@@ -3,7 +3,7 @@
 	archiveVersion = 1;
 	classes = {
 	};
-	objectVersion = 56;
+	objectVersion = 60;
 	objects = {
 
 /* Begin PBXBuildFile section */
@@ -11,6 +11,8 @@
 		A10000000000000000000002 /* AwakeKeeper.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000002 /* AwakeKeeper.swift */; };
 		A10000000000000000000003 /* MenuBarContent.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000003 /* MenuBarContent.swift */; };
 		A10000000000000000000004 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000004 /* Assets.xcassets */; };
+		A10000000000000000000005 /* IOKitSleepAssertion.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000007 /* IOKitSleepAssertion.swift */; };
+		A10000000000000000000006 /* KeepAwakeCore in Frameworks */ = {isa = PBXBuildFile; productRef = B20000000000000000000001 /* KeepAwakeCore */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -20,6 +22,7 @@
 		A20000000000000000000004 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		A20000000000000000000005 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		A20000000000000000000006 /* KeepAwake.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = KeepAwake.entitlements; sourceTree = "<group>"; };
+		A20000000000000000000007 /* IOKitSleepAssertion.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IOKitSleepAssertion.swift; sourceTree = "<group>"; };
 		A30000000000000000000001 /* KeepAwake.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = KeepAwake.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -28,6 +31,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				A10000000000000000000006 /* KeepAwakeCore in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -48,6 +52,7 @@
 				A20000000000000000000001 /* KeepAwakeApp.swift */,
 				A20000000000000000000002 /* AwakeKeeper.swift */,
 				A20000000000000000000003 /* MenuBarContent.swift */,
+				A20000000000000000000007 /* IOKitSleepAssertion.swift */,
 				A20000000000000000000004 /* Assets.xcassets */,
 				A20000000000000000000005 /* Info.plist */,
 				A20000000000000000000006 /* KeepAwake.entitlements */,
@@ -79,6 +84,9 @@
 			dependencies = (
 			);
 			name = KeepAwake;
+			packageProductDependencies = (
+				B20000000000000000000001 /* KeepAwakeCore */,
+			);
 			productName = KeepAwake;
 			productReference = A30000000000000000000001 /* KeepAwake.app */;
 			productType = "com.apple.product-type.application";
@@ -107,6 +115,9 @@
 				Base,
 			);
 			mainGroup = A50000000000000000000001;
+			packageReferences = (
+				B10000000000000000000001 /* XCLocalSwiftPackageReference ".." */,
+			);
 			productRefGroup = A50000000000000000000003 /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
@@ -135,6 +146,7 @@
 				A10000000000000000000001 /* KeepAwakeApp.swift in Sources */,
 				A10000000000000000000002 /* AwakeKeeper.swift in Sources */,
 				A10000000000000000000003 /* MenuBarContent.swift in Sources */,
+				A10000000000000000000005 /* IOKitSleepAssertion.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -243,6 +255,21 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		B10000000000000000000001 /* XCLocalSwiftPackageReference ".." */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ..;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		B20000000000000000000001 /* KeepAwakeCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = KeepAwakeCore;
+			package = B10000000000000000000001 /* XCLocalSwiftPackageReference ".." */;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = A90000000000000000000001 /* Project object */;
 }

@@ -1,0 +1,50 @@
+# KeepAwake — Compact Spec
+
+## Goal
+
+Menu bar utility that keeps a Mac’s **system** from idle-sleeping while the **display may sleep** and the **screen may lock**.
+
+## Non-goals
+
+- Prevent display sleep (no `NoDisplaySleep`)
+- Force awake with lid closed on battery
+- Cross-platform support
+- Account sync / iCloud
+
+## Behavior
+
+| ID | Requirement |
+| --- | --- |
+| B1 | Default state is **off**; Mac sleeps normally |
+| B2 | Activating creates a `PreventUserIdleSystemSleep` assertion |
+| B3 | Display sleep and screen lock remain allowed while active |
+| B4 | Durations: indefinite, 15m, 30m, 1h, 2h, 4h |
+| B5 | Timed sessions auto-deactivate at expiry |
+| B6 | Manual **Turn Off** releases the assertion immediately |
+| B7 | Quit releases any active assertion |
+| B8 | Menu bar icon: filled cup = on, outline = off |
+| B9 | Status copy reflects off / indefinite / time remaining |
+| B10 | Assertion failure surfaces an error; state stays off |
+
+## Architecture
+
+```
+KeepAwake (App)  →  KeepAwakeCore (pure logic)  →  SleepAssertionControlling
+                         ↑ tests                        ↑ IOKit adapter (macOS)
+```
+
+- **Core** owns duration model, session state, status text, expiry rules.
+- **App** owns SwiftUI `MenuBarExtra` and IOKit.
+- **Tests** target Core only; no UI or IOKit in unit tests.
+
+## TDD rule
+
+1. Write or update a failing Core test for the behavior.
+2. Implement the minimum Core change to pass.
+3. Wire the app only after Core is green.
+4. Do not add app/UI code for untested Core behavior.
+
+## Acceptance
+
+- `swift test` (package) passes on a machine with Swift 5.9+.
+- Manual: activate indefinite → Mac stays awake with display off; Turn Off → idle sleep returns.

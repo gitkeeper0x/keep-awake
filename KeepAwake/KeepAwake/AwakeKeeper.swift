@@ -8,6 +8,7 @@ final class AwakeKeeper: ObservableObject {
     private let session: AwakeSession
     private let launchAtLogin: LaunchAtLoginController
     private var expiryTimer: Timer?
+    private var commandMonitor: CommandFileMonitor?
 
     init(
         session: AwakeSession? = nil,
@@ -26,6 +27,13 @@ final class AwakeKeeper: ObservableObject {
         }
         resolvedSession.onChange = notify
         resolvedLogin.onChange = notify
+
+        let monitor = CommandFileMonitor { [weak self] command in
+            self?.apply(command)
+        }
+        monitor.start()
+        commandMonitor = monitor
+        KeepAwakeBridge.keeper = self
     }
 
     var isActive: Bool { session.isActive }

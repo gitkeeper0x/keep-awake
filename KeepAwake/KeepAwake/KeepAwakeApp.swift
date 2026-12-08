@@ -2,6 +2,10 @@ import AppKit
 import KeepAwakeCore
 import SwiftUI
 
+enum KeepAwakeBridge {
+    @MainActor static weak var keeper: AwakeKeeper?
+}
+
 @main
 struct KeepAwakeApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
@@ -16,17 +20,14 @@ struct KeepAwakeApp: App {
                 .accessibilityLabel(keeper.isActive ? "KeepAwake on" : "KeepAwake off")
         }
         .menuBarExtraStyle(.menu)
-        .onAppear {
-            appDelegate.attach(keeper: keeper)
-        }
+    }
+
+    init() {
+        // StateObject isn't ready in init; bridge is set from AwakeKeeper.
     }
 }
 
-@MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
-    private var keeper: AwakeKeeper?
-    private var commandMonitor: CommandFileMonitor?
-
     func applicationDidFinishLaunching(_ notification: Notification) {
 #if DEBUG
         NSApp.setActivationPolicy(.regular)
@@ -36,18 +37,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 #endif
     }
 
-    func attach(keeper: AwakeKeeper) {
-        self.keeper = keeper
-        let monitor = CommandFileMonitor { [weak self] command in
-            self?.keeper?.apply(command)
-        }
-        monitor.start()
-        commandMonitor = monitor
-    }
-
     func application(_ application: NSApplication, open urls: [URL]) {
-        for url in urls {
-            keeper?.apply(url: url)
+        Task { @MainActor in
+            for url in urls {
+                KeepAwakeBridge.keeper?.apply(url: url)
+            }
         }
     }
 }

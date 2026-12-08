@@ -23,7 +23,7 @@ Menu bar utility that keeps a Mac’s **system** from idle-sleeping while the **
 | B5 | Timed sessions auto-deactivate at expiry |
 | B6 | Manual **Turn Off** releases the assertion immediately |
 | B7 | Quit releases any active assertion |
-| B8 | Menu bar shows the Dock cup and steam only, with no tile behind it |
+| B8 | Menu bar shows the Dock cup with no tile. Steam is hidden when off and drawn heavier when on |
 | B9 | Status copy reflects off / indefinite / time remaining |
 | B10 | Assertion failure surfaces an error; state stays off |
 | B11 | Menu shows **Open at Login** only while it is not registered; choosing it registers via `SMAppService` |

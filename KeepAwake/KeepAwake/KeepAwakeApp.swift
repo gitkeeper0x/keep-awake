@@ -16,6 +16,7 @@ struct KeepAwakeApp: App {
             MenuBarContent(keeper: keeper)
         } label: {
             Image(nsImage: MenuBarGlyph.image(isActive: keeper.isActive))
+                .id(keeper.isActive)
                 .accessibilityLabel(keeper.isActive ? "KeepAwake on" : "KeepAwake off")
         }
         .menuBarExtraStyle(.menu)
